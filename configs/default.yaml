@@ -1,0 +1,56 @@
+# All tunables live here. null = deliberately not decided yet (set in the milestone named in the comment).
+seed: 42
+fs_hz: 360
+
+paths:
+  physionet_dir: data/physionet
+  own_dir: data/own
+  results_json: results/results.json
+  tables_dir: results/tables
+  figures_dir: results/figures
+  models_dir: models
+  reports_dir: reports
+
+preprocess:            # M2
+  highpass_hz: 0.5
+  lowpass_hz: 40.0
+  notch_hz: 50.0       # India mains
+  filter_order: 4      # engineering default, not from the spec; revisit in M2
+  normalise: median_r_amplitude
+
+beats:                 # M2
+  pre_samples: 90      # 0.25 s at 360 Hz
+  post_samples: 144    # 0.40 s at 360 Hz
+  rpeak_tolerance_ms: 150
+
+quality:               # M3
+  segment_seconds: 10
+  min_good_fraction: 0.70
+  svd_k: null
+  threshold: null      # tuned on MIT-BIH clean vs nstdb-corrupted beats
+
+features:              # M3/M4
+  n_components_grid: [5, 10, 20, 30, 40]
+  wavelet: db4
+
+classifier:            # M4
+  kernels: [linear, rbf]
+  class_weight: balanced
+  grouped_cv: GroupKFold
+  cv_folds: null
+  t_svm: null
+
+baseline:              # M6
+  calibration_seconds: 60
+  fit_seconds: 40
+  holdout_seconds: 20
+  t_base: null
+
+noise:                 # M5
+  snr_db: [24, 18, 12, 6, 0, -6]
+  nstdb_types: [bw, em, ma]
+
+triage:                # M7
+  top_k: 5
+  strip_seconds: 10
+  rr_irregularity_weight: null

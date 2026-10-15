@@ -1,0 +1,15 @@
+# Data about my own body stays local, never committed
+data/own/
+reports/
+# Public datasets are re-downloadable
+data/physionet/
+# Environment / build
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.pio/
+# Large artefacts
+models/*.joblib
+results/figures/*.png
+*.log

@@ -1,0 +1,17 @@
+# Unpinned on purpose: I cannot verify which versions resolve on your machine.
+# `make setup` runs `pip freeze > requirements.lock.txt` after install so you get a reproducible lock.
+numpy
+scipy
+scikit-learn
+wfdb
+matplotlib
+pandas
+pyyaml
+pyserial
+jinja2
+tqdm
+pytest
+joblib
+pywavelets
+# Optional, only for the HRV cross-check in M7 (a plain reference computation is the fallback):
+# neurokit2
