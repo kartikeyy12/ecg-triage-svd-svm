@@ -13,3 +13,4 @@ __pycache__/
 models/*.joblib
 results/figures/*.png
 *.log
+data/sim/

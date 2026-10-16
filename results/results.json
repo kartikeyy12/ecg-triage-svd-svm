@@ -129,5 +129,26 @@
       "217"
     ],
     "wfdb_version": "4.3.1"
+  },
+  "m1_raw_mitdb100_sim": {
+    "adc_max": 4095.0,
+    "adc_min": 1954.0,
+    "dt_max_us": 402796.0,
+    "dt_mean_us": 2783.912472972597,
+    "dt_p99_us": 2912.0,
+    "dt_std_us": 99.41991522458225,
+    "duration_s": 299.997192,
+    "effective_fs_hz": 359.2066955080033,
+    "figure": "results/figures/mitdb100_sim_raw.png",
+    "gap_seconds_total": 0.402796,
+    "invalid_fraction": 0.0013426050241205937,
+    "leads_off_fraction": 0.005011042853696108,
+    "n_bad_lines": 0,
+    "n_dropped_timestamps": 0,
+    "n_gaps": 1,
+    "n_missing_samples_est": 238,
+    "n_raw_samples": 107762,
+    "saturated_fraction": 0.005011042853696108,
+    "simulated": true
   }
 }

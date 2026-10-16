@@ -33,3 +33,12 @@ report:
 
 test:
 > $(PY) -m pytest -q
+
+# --- M1 extras (not in the spec's target list) ---
+PIO ?= $(HOME)/pio-venv/bin/pio
+.PHONY: firmware sim
+firmware:
+> $(PIO) run -d firmware/ecg_logger
+sim:
+> $(PY) scripts/simulate_recording.py --record 100 --seconds 300
+> $(PY) scripts/plot_raw.py data/sim/mitdb100_sim
