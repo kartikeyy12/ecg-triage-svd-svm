@@ -171,6 +171,12 @@ def main() -> int:
     ap.add_argument("--quick", action="store_true", help="tiny grid, outputs go to results/_quick (delete afterwards)")
     ap.add_argument("--n-jobs", type=int, default=None)
     ap.add_argument("--feature-dir", type=Path, default=None)
+    ap.add_argument("--tag", default="", help="suffix for every output name (keeps an earlier pass intact)")
+    ap.add_argument("--recnorm-only", action="store_true", help="grid only over record-normalised beats")
+    ap.add_argument("--n-grid", type=int, nargs="+", default=None)
+    ap.add_argument("--C-grid", type=float, nargs="+", default=None)
+    ap.add_argument("--gm-grid", type=float, nargs="+", default=None)
+    ap.add_argument("--caps", type=int, nargs="+", default=None)
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     log.info(DISCLAIMER)
@@ -181,8 +187,12 @@ def main() -> int:
     n_jobs = args.n_jobs if args.n_jobs is not None else c["n_jobs"]
     n_splits, repeats, crit, tol = c["cv_folds"], t["repeats"], t["criterion"], t["tol"]
     ns, Cs, gms, caps, top_k = t["n_components_grid"], t["grid_C"], t["grid_gamma_mult"], t["caps"], t["top_k_for_caps"]
+    ns = args.n_grid or ns
+    Cs = args.C_grid or Cs
+    gms = args.gm_grid or gms
+    caps = args.caps or caps
     out = ROOT / "results" / "_quick" if args.quick else ROOT / "results"
-    tables, figs, jpath = out / "tables" if args.quick else ROOT / cfg["paths"]["tables_dir"], out / "figures" if args.quick else ROOT / cfg["paths"]["figures_dir"], out / "tune_ds1.json"
+    tables, figs, jpath = out / "tables" if args.quick else ROOT / cfg["paths"]["tables_dir"], out / "figures" if args.quick else ROOT / cfg["paths"]["figures_dir"], out / f"tune_ds1{args.tag}.json"
     for d in (tables, figs):
         d.mkdir(parents=True, exist_ok=True)
     if args.quick:
@@ -203,9 +213,9 @@ def main() -> int:
                                                   for c_ in cfgs for r in range(repeats))
         raw = pd.DataFrame(rows)
         log.info("stage %s done in %.0f s (slowest task %.0f s)", name, time.time() - t0, raw.seconds.max())
-        raw.to_csv(tables / f"tune_ds1_{name}_raw.csv", index=False)
+        raw.to_csv(tables / f"tune_ds1_{name}{args.tag}_raw.csv", index=False)
         summ = summarise(raw)
-        summ.to_csv(tables / f"tune_ds1_{name}.csv", index=False)
+        summ.to_csv(tables / f"tune_ds1_{name}{args.tag}.csv", index=False)
         return summ
 
     show = ["arm", "n", "use_rr", "recnorm", "C", "gm", "cap", "ap_SV_mean", "ap_SV_sd", "macro_f1_mean", "macro_f1_sd", "ap_S_mean", "ap_V_mean"]
@@ -214,18 +224,18 @@ def main() -> int:
         cfgs = diag_configs(t["diag_C"], t["diag_gamma_mult"])
         diag = run([cfgs[i] for i in (0, 2, 5)] if args.quick else cfgs, "diag")
         log.info("diagnostic arms:\n%s", diag[show].round(4).to_string(index=False))
-    elif (tables / "tune_ds1_diag.csv").exists():
-        diag = pd.read_csv(tables / "tune_ds1_diag.csv")
+    elif (tables / f"tune_ds1_diag{args.tag}.csv").exists():
+        diag = pd.read_csv(tables / f"tune_ds1_diag{args.tag}.csv")
 
     if "grid" in args.stages:
         grid_cfgs = [dict(arm="grid", kind="pca", n=n, use_rr=True, C=C_, gm=g_, recnorm=rn, cap=250)
-                     for rn in (False, True) for n in ns for C_ in Cs for g_ in gms]
+                     for rn in ((True,) if args.recnorm_only else (False, True)) for n in ns for C_ in Cs for g_ in gms]
         grid = run(grid_cfgs, "grid")
         log.info("grid top 10 by %s:\n%s", crit, grid.sort_values(f"{crit}_mean", ascending=False)[show].head(10).round(4).to_string(index=False))
-        make_figure(grid, diag, figs / "tune_ds1.png")
+        make_figure(grid, diag, figs / f"tune_ds1{args.tag}.png")
     elif "caps" in args.stages or "prior" in args.stages:
-        if (tables / "tune_ds1_grid.csv").exists():
-            grid = pd.read_csv(tables / "tune_ds1_grid.csv")
+        if (tables / f"tune_ds1_grid{args.tag}.csv").exists():
+            grid = pd.read_csv(tables / f"tune_ds1_grid{args.tag}.csv")
 
     if "caps" in args.stages:
         if grid is None:
@@ -234,7 +244,7 @@ def main() -> int:
         extra = [dict(arm="caps", kind="pca", n=int(r.n), use_rr=True, C=float(r.C), gm=float(r.gm), recnorm=bool(r.recnorm), cap=cp)
                  for r in top.itertuples() for cp in caps if cp != 250]
         summ = pd.concat([top.assign(arm="caps"), run(extra, "caps")], ignore_index=True) if extra else top.assign(arm="caps")
-        summ.to_csv(tables / "tune_ds1_caps_all.csv", index=False)
+        summ.to_csv(tables / f"tune_ds1_caps_all{args.tag}.csv", index=False)
         log.info("caps stage (top %d grid configs x caps):\n%s", top_k, summ.sort_values(["recnorm", "n", "C", "gm", "cap"])[show].round(4).to_string(index=False))
         w = pick_winner(summ, crit, tol)
         winner = {"kind": "pca", "use_rr": True, "n_components": int(w.n), "rbf_C": float(w.C), "rbf_gamma_mult": float(w.gm),
@@ -271,11 +281,11 @@ def main() -> int:
         pdf = pd.DataFrame(rows)
         num = [m for m in pdf.columns if m not in ("variant", "repeat")]
         prior_tab = pd.concat([pdf.groupby("variant")[num].mean().add_suffix("_mean"), pdf.groupby("variant")[num].std(ddof=0).add_suffix("_sd")], axis=1).reset_index()
-        prior_tab.to_csv(tables / "tune_ds1_prior.csv", index=False)
+        prior_tab.to_csv(tables / f"tune_ds1_prior{args.tag}.csv", index=False)
         log.info("prior correction at the winner (DS1 out-of-fold):\n%s", prior_tab.round(4).T.to_string(header=False))
 
     if not args.quick:
-        update_results(ROOT / cfg["paths"]["results_json"], "m4_tune_ds1", {
+        update_results(ROOT / cfg["paths"]["results_json"], f"m4_tune_ds1{args.tag}", {
             "note": "DS1-only re-tune (second pass). DS2 was evaluated once before this pass and is not loaded by scripts/tune_ds1.py.",
             "criterion": crit, "tol": tol, "repeats": repeats, "folds": n_splits,
             "diag": records(diag) if diag is not None else None,
