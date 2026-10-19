@@ -19,11 +19,11 @@ data:
 > $(PY) scripts/data_inventory.py
 
 features:
-> @echo "target 'features' is not implemented yet (milestone M2/M3)"; exit 1
+> $(PY) scripts/build_features.py
 train:
-> @echo "target 'train' is not implemented yet (milestone M4)"; exit 1
+> $(PY) scripts/train.py
 ablation:
-> @echo "target 'ablation' is not implemented yet (milestone M4)"; exit 1
+> $(PY) scripts/ablation.py
 noise:
 > @echo "target 'noise' is not implemented yet (milestone M5)"; exit 1
 own:
@@ -42,3 +42,13 @@ firmware:
 sim:
 > $(PY) scripts/simulate_recording.py --record 100 --seconds 300
 > $(PY) scripts/plot_raw.py data/sim/mitdb100_sim
+
+# --- M2 extras ---
+.PHONY: rpeaks
+rpeaks:
+> $(PY) scripts/validate_rpeaks.py
+
+# --- M3 extras ---
+.PHONY: quality
+quality:
+> $(PY) scripts/tune_quality_gate.py

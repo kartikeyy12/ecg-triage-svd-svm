@@ -26,8 +26,18 @@ beats:                 # M2
 quality:               # M3
   segment_seconds: 10
   min_good_fraction: 0.70
-  svd_k: null
-  threshold: null      # tuned on MIT-BIH clean vs nstdb-corrupted beats
+  min_beats_per_segment: 3
+  svd_k: null          # chosen by scripts/tune_quality_gate.py (stored in models/quality_gate.npz)
+  threshold: null      # tuned on MIT-BIH clean vs nstdb-corrupted beats (stored in the model file)
+  score: auto          # auto = pick abs/rel on DS1; or abs / rel
+  k_grid: [5, 8, 10, 15, 20, 30]
+  max_false_reject: 0.02       # clean normal beats the gate may reject at the operating point
+  positive_snr_db_max: 12      # corrupted beats at or below this SNR count as artifact when tuning
+  n_eval_beats_per_record: 200
+  rr_min_s: 0.25
+  rr_max_s: 3.0
+  flat_std_norm: 0.02
+  sat_min_samples: 3
 
 features:              # M3/M4
   n_components_grid: [5, 10, 20, 30, 40]
@@ -37,8 +47,14 @@ classifier:            # M4
   kernels: [linear, rbf]
   class_weight: balanced
   grouped_cv: GroupKFold
-  cv_folds: null
-  t_svm: null
+  cv_folds: 4
+  train_n_per_record: 250      # N beats per record used for training (all S and V beats are used)
+  n_jobs: -2                   # parallel workers (-2 = all cores but one)
+  reference_use_rr: true
+  grid_C: [1, 4, 16, 64]
+  grid_gamma_mult: [0.25, 1, 4]
+  grid_linear_C: [0.01, 0.1, 1, 10]
+  t_svm: null                  # chosen on DS1 out-of-fold probabilities, stored in the pipeline file
 
 baseline:              # M6
   calibration_seconds: 60
@@ -54,3 +70,17 @@ triage:                # M7
   top_k: 5
   strip_seconds: 10
   rr_irregularity_weight: null
+
+pan_tompkins:          # M2 (Pan and Tompkins 1985 defaults; see src/ecg/qrs.py)
+  bp_low_hz: 5.0
+  bp_high_hz: 15.0
+  mwi_ms: 150.0
+  refractory_ms: 200.0
+  twave_ms: 360.0
+  learn_s: 2.0
+  searchback_factor: 1.66
+  rr_avg_n: 8
+  refine_ms: 75.0
+
+rr_features:           # M2
+  local_mean_beats: 10

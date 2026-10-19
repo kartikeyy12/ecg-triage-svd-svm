@@ -14,3 +14,4 @@ models/*.joblib
 results/figures/*.png
 *.log
 data/sim/
+data/features/

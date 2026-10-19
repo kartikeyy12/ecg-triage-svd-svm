@@ -1,0 +1,12 @@
+{
+  "kind": "pca",
+  "use_rr": true,
+  "n_components": 5,
+  "rbf_C": 16.0,
+  "rbf_gamma_mult": 0.25,
+  "linear_C": 10.0,
+  "cv_macro_f1_rbf": 0.592382467575781,
+  "cv_macro_f1_linear": 0.5511216584711387,
+  "cv_folds": 4,
+  "train_n_per_record": 250
+}
