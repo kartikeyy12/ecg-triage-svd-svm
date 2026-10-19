@@ -52,3 +52,8 @@ rpeaks:
 .PHONY: quality
 quality:
 > $(PY) scripts/tune_quality_gate.py
+
+# --- M4 second pass (DS1-only re-tune) ---
+.PHONY: tune
+tune:
+> $(PY) scripts/tune_ds1.py

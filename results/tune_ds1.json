@@ -1,0 +1,18 @@
+{
+  "kind": "pca",
+  "use_rr": true,
+  "n_components": 3,
+  "rbf_C": 4.0,
+  "rbf_gamma_mult": 0.5,
+  "recnorm": true,
+  "train_n_per_record": 250,
+  "criterion": "ap_SV",
+  "criterion_mean": 0.4965381477081494,
+  "criterion_sd": 0.012153792252834972,
+  "macro_f1_mean": 0.6539961916734083,
+  "ap_SV_mean": 0.4965381477081494,
+  "repeats": 2,
+  "cv_folds": 4,
+  "tol": 0.005,
+  "selected_on": "DS1 grouped CV only"
+}

@@ -84,3 +84,15 @@ pan_tompkins:          # M2 (Pan and Tompkins 1985 defaults; see src/ecg/qrs.py)
 
 rr_features:           # M2
   local_mean_beats: 10
+
+tune:                  # M4 second pass: DS1-only re-tune (scripts/tune_ds1.py)
+  repeats: 2                   # re-drawn record-balanced fold assignments per config
+  criterion: ap_SV             # ap_SV (mean AP of S and V, threshold free) or macro_f1
+  tol: 0.005                   # configs within tol of the best criterion are tied; simplest wins
+  diag_C: 16                   # first-run DS1 choice, used by the diagnostic arms only
+  diag_gamma_mult: 0.25
+  n_components_grid: [3, 4, 5, 6, 8, 10]
+  grid_C: [4, 16, 64]
+  grid_gamma_mult: [0.0625, 0.125, 0.25, 0.5]
+  caps: [250, 1000, 100000]    # N beats per record in training; 100000 = all N beats
+  top_k_for_caps: 3
