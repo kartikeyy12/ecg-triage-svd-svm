@@ -32,11 +32,13 @@ import pandas as pd  # noqa: E402
 from joblib import Parallel, delayed  # noqa: E402
 
 from ecg import DISCLAIMER  # noqa: E402
+from ecg.beats import BEAT_LEN  # noqa: E402
 from ecg.config import ROOT, load_config, set_seeds  # noqa: E402
 from ecg.features import KINDS, n_features_out  # noqa: E402
 from ecg.metrics import aami_report, flat_row  # noqa: E402
 from ecg.modeling import design_matrix, load_beats, make_pipeline, oof_predict, subsample_mask, timed_fit  # noqa: E402
 from ecg.results import update_results  # noqa: E402
+from ecg.tuning import record_median_removed  # noqa: E402
 
 log = logging.getLogger("ablation")
 
@@ -47,6 +49,7 @@ def main() -> int:
     ap.add_argument("--n-jobs", type=int, default=None, help="use 1 for clean train-time measurements")
     ap.add_argument("--feature-dir", type=Path, default=None)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--plain-beats", action="store_true", help="ignore the record normalisation recorded in the hyperparameters; outputs get a _plain suffix")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     log.info(DISCLAIMER)
@@ -63,11 +66,16 @@ def main() -> int:
     fdir = args.feature_dir or ROOT / "data" / "features"
     d1, d2 = load_beats(fdir / f"beats_DS1{args.tag}.npz"), load_beats(fdir / f"beats_DS2{args.tag}.npz")
     X1, y1, rec1, X2, y2 = design_matrix(d1), d1["y"], d1["rec"], design_matrix(d2), d2["y"]
-    mask = subsample_mask(y1, rec1, c["train_n_per_record"], rng)
+    use_rn = bool(hp.get("recnorm", False)) and not args.plain_beats     # same data representation as the final model
+    if use_rn:
+        X1[:, :BEAT_LEN] = record_median_removed(X1[:, :BEAT_LEN], rec1)
+        X2[:, :BEAT_LEN] = record_median_removed(X2[:, :BEAT_LEN], d2["rec"])
+    otag = args.tag + ("_plain" if args.plain_beats else "")
+    mask = subsample_mask(y1, rec1, int(hp.get("train_n_per_record", c["train_n_per_record"])), rng)
     ns = cfg["features"]["n_components_grid"][:1] if args.quick else cfg["features"]["n_components_grid"]
     configs = [(k, None if k == "raw" else n, kernel, rr) for k in KINDS for n in ([None] if k == "raw" else ns)
                for kernel in c["kernels"] for rr in (True, False)]
-    log.info("%d configurations, %s workers, hyperparameters %s", len(configs), n_jobs, hp)
+    log.info("%d configurations, %s workers, record-normalised beats: %s, hyperparameters %s", len(configs), n_jobs, use_rn, hp)
 
     def run(kind, n, kernel, rr):
         C = hp["rbf_C"] if kernel == "rbf" else hp["linear_C"]
@@ -100,7 +108,7 @@ def main() -> int:
     df = pd.DataFrame(rows)
     tables = ROOT / cfg["paths"]["tables_dir"]
     tables.mkdir(parents=True, exist_ok=True)
-    df.to_csv(tables / f"ablation{args.tag}.csv", index=False)
+    df.to_csv(tables / f"ablation{otag}.csv", index=False)
     show = df[["features", "n_components", "kernel", "use_rr", "cv_ds1_macro_f1", "cv_ds1_se_S", "cv_ds1_se_V",
                "ds2_macro_f1", "ds2_se_S", "ds2_ppv_S", "ds2_se_V", "ds2_ppv_V", "train_seconds",
                "latency_us_per_beat_batch", "model_size_kb"]]
@@ -121,11 +129,11 @@ def main() -> int:
     ax[0].legend(fontsize=6, ncol=2)
     fig.text(0.5, 0.005, DISCLAIMER, ha="center", fontsize=7)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.savefig(figs / f"ablation_macro_f1{args.tag}.png", dpi=200)
+    fig.savefig(figs / f"ablation_macro_f1{otag}.png", dpi=200)
     plt.close(fig)
-    update_results(ROOT / cfg["paths"]["results_json"], f"m4_ablation{args.tag}", {
-        "hyperparameters_shared": hp, "n_configurations": len(df), "rows": json.loads(df.to_json(orient="records")),
-        "note": "DS2 columns are descriptive; model selection used DS1 grouped CV only"})
+    update_results(ROOT / cfg["paths"]["results_json"], f"m4_ablation{otag}", {
+        "hyperparameters_shared": hp, "record_normalised_beats": use_rn, "n_configurations": len(df), "rows": json.loads(df.to_json(orient="records")),
+        "note": "DS2 columns are descriptive; model selection used DS1 grouped CV only. Rows use the shared hyperparameters of the final model (so non-PCA families and other n are not separately tuned). DS1 CV here uses sklearn GroupKFold with the first-run N cap logic, not the repeated balanced folds of the re-tune."})
     return 0
 
 

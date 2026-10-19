@@ -56,3 +56,24 @@ def flat_row(rep: dict[str, Any], prefix: str) -> dict[str, float]:
         row[f"{prefix}se_{c}"], row[f"{prefix}ppv_{c}"], row[f"{prefix}f1_{c}"] = rep[c]["se"], rep[c]["ppv"], rep[c]["f1"]
     row[f"{prefix}abn_se"], row[f"{prefix}abn_ppv"] = rep["abnormal"]["se"], rep["abnormal"]["ppv"]
     return row
+
+
+def per_record_table(y: np.ndarray, pred: np.ndarray, rec: np.ndarray, flag: np.ndarray | None = None, split: str = "") -> list[dict]:
+    """Per-record counts for S and V (support, tp, fn, fp) and, when `flag` is given, for the abnormal (S or V) flag."""
+    rows = []
+    abn = np.isin(y, ("S", "V"))
+    for r in np.unique(rec):
+        m = rec == r
+        row: dict[str, Any] = {"split": split, "record": int(r), "n": int(m.sum())}
+        for c in CLASSES:
+            row[f"n_{c}"] = int(((y == c) & m).sum())
+        for c in ("S", "V"):
+            tp = int(((y == c) & (pred == c) & m).sum())
+            row[f"{c}_tp"], row[f"{c}_fn"] = tp, row[f"n_{c}"] - tp
+            row[f"{c}_fp"] = int(((y != c) & (pred == c) & m).sum())
+        if flag is not None:
+            flag = np.asarray(flag, bool)
+            row["abn_tp"], row["abn_fn"] = int((abn & flag & m).sum()), int((abn & ~flag & m).sum())
+            row["abn_fp"] = int((~abn & flag & m).sum())
+        rows.append(row)
+    return rows

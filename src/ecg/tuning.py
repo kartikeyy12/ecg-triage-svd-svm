@@ -8,12 +8,16 @@ For screening and education only. Not a medical device.
 from __future__ import annotations
 
 import numpy as np
+from joblib import Parallel, delayed
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from sklearn.svm import SVC
 
 from .beats import BEAT_LEN
 from .features import RR_COLS
+
+
+FOLD_SEED_STEP = 7919          # fold assignment of repeat r uses seed + FOLD_SEED_STEP * r
 
 
 def balanced_group_folds(y: np.ndarray, rec: np.ndarray, n_splits: int, seed: int) -> list[tuple[np.ndarray, np.ndarray]]:
@@ -70,3 +74,52 @@ def make_rr_only_pipeline(C: float, gamma_mult: float, seed: int = 42, probabili
     svc = SVC(kernel="rbf", C=C, gamma=gamma_mult / len(RR_COLS), class_weight="balanced", probability=probability,
               random_state=seed, cache_size=200)
     return Pipeline([("rr", FunctionTransformer(_rr_columns)), ("scaler", StandardScaler()), ("svm", svc)])
+
+
+def record_median_beat(beats: np.ndarray, good: np.ndarray | None = None) -> np.ndarray:
+    """Median beat of one recording (over its good beats when a mask is given)."""
+    b = np.asarray(beats, dtype=np.float64)
+    if good is not None:
+        b = b[np.asarray(good, dtype=bool)]
+    if len(b) == 0:
+        raise ValueError("no beats to take a median from")
+    return np.median(b, axis=0)
+
+
+def subtract_median_beat(beats: np.ndarray, median: np.ndarray) -> np.ndarray:
+    return np.asarray(beats, dtype=np.float64) - np.asarray(median, dtype=np.float64)
+
+
+def _fit_predict(factory, X, y, tr_all, te, mask, proba):
+    tr = tr_all[mask[tr_all]]
+    pipe = factory()
+    pipe.fit(X[tr], y[tr])
+    if list(pipe.classes_) != ["N", "S", "V"]:
+        raise ValueError(f"unexpected class order {list(pipe.classes_)}")
+    out = {"te": te, "pred": pipe.predict(X[te]), "dec": pipe.decision_function(X[te])}
+    if proba:
+        p = pipe.predict_proba(X[te])
+        out["proba"] = p
+        out["proba_corr"] = prior_correct(p, prior_weights(y[tr_all], y[tr]))
+    return out
+
+
+def oof_scores(factory, X: np.ndarray, y: np.ndarray, mask: np.ndarray, folds_per_repeat: list, proba: bool = False,
+               n_jobs: int = 1) -> list[dict]:
+    """Pooled out-of-fold output for each repeat: {'pred', 'dec'[, 'proba', 'proba_corr']}, each with one row per beat.
+
+    Each fold trains on the subsample `mask` of the other records. proba_corr rescales the Platt probabilities by
+    (true prior / training prior), both taken from the fold's TRAINING records only.
+    """
+    tasks = [(r, tr, te) for r, folds in enumerate(folds_per_repeat) for tr, te in folds]
+    res = Parallel(n_jobs=n_jobs)(delayed(_fit_predict)(factory, X, y, tr, te, mask, proba) for _, tr, te in tasks)
+    outs = []
+    for _ in folds_per_repeat:
+        o = {"pred": np.empty(len(y), dtype=y.dtype), "dec": np.zeros((len(y), 3))}
+        if proba:
+            o["proba"], o["proba_corr"] = np.zeros((len(y), 3)), np.zeros((len(y), 3))
+        outs.append(o)
+    for (r, _, _), o in zip(tasks, res):
+        for k in outs[r]:
+            outs[r][k][o["te"]] = o[k]
+    return outs

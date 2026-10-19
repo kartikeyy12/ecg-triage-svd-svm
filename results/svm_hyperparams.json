@@ -1,12 +1,13 @@
 {
   "kind": "pca",
   "use_rr": true,
-  "n_components": 5,
-  "rbf_C": 16.0,
-  "rbf_gamma_mult": 0.25,
-  "linear_C": 10.0,
-  "cv_macro_f1_rbf": 0.592382467575781,
-  "cv_macro_f1_linear": 0.5511216584711387,
+  "n_components": 2,
+  "rbf_C": 4.0,
+  "rbf_gamma_mult": 2.0,
+  "linear_C": 1.0,
+  "recnorm": true,
+  "train_n_per_record": 250,
+  "selection": "DS1 grouped CV only (scripts/tune_ds1.py, results/tune_ds1_edge.json)",
   "cv_folds": 4,
-  "train_n_per_record": 250
+  "cv_repeats": 2
 }
