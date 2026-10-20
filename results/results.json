@@ -7236,8 +7236,8 @@
       "n": 50555
     },
     "ds2_beats": 49273,
-    "ds2_predict_seconds_total": 3.4418089039999984,
-    "ds2_predict_us_per_beat_batch": 69.85182359507232,
+    "ds2_predict_seconds_total": 3.357187869001791,
+    "ds2_predict_us_per_beat_batch": 68.13443202163032,
     "ds2_second_look": "DS2 was evaluated once by the first full run (m4_train_first_run); nothing here was chosen because it helped DS2",
     "ds2_test": {
       "N": {
@@ -7367,7 +7367,7 @@
       "macro_f1": 0.7172701544845413,
       "n": 49273
     },
-    "final_fit_seconds": 2.224839063999994,
+    "final_fit_seconds": 2.034068799999659,
     "hyperparameters": {
       "cv_folds": 4,
       "cv_repeats": 2,
@@ -7413,7 +7413,9 @@
     ],
     "per_record_tables": [
       "results/tables/per_record_ds1_oof.csv",
-      "results/tables/per_record_ds2.csv"
+      "results/tables/per_record_ds2.csv",
+      "results/tables/per_record_ds1_oof_svc_predict.csv",
+      "results/tables/per_record_ds2_svc_predict.csv"
     ],
     "pipeline_file": "models/ecg_pipeline.joblib",
     "priors": {
