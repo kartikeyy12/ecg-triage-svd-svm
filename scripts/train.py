@@ -199,6 +199,11 @@ def main() -> int:
     rec_ds2 = pd.DataFrame(per_record_table(y2, pred2, rec2, flag_vec2, "DS2_test"))
     rec_oof.to_csv(tables / f"per_record_ds1_oof{args.tag}.csv", index=False)
     rec_ds2.to_csv(tables / f"per_record_ds2{args.tag}.csv", index=False)
+    # same per-record view for the plain SVC predict() predictor (no prior correction), for comparison
+    pd.DataFrame(per_record_table(y1, outs[0]["pred"], rec1, None, "DS1_out_of_fold_svc_predict")).to_csv(
+        tables / f"per_record_ds1_oof_svc_predict{args.tag}.csv", index=False)
+    pd.DataFrame(per_record_table(y2, pred2_ovo, rec2, None, "DS2_test_svc_predict")).to_csv(
+        tables / f"per_record_ds2_svc_predict{args.tag}.csv", index=False)
     print(per[per.predictor == "prior_corrected_argmax"].round(4).to_string(index=False))
     log.info("DS1 OOF macro-F1 %.4f | DS2 macro-F1 %.4f (second look) | t_svm %.2f | DS2 abnormal flag Se %.4f +P %.4f",
              rep_oof["macro_f1"], rep2["macro_f1"], t_svm, flag2["se"], flag2["ppv"])
@@ -245,7 +250,8 @@ def main() -> int:
         "ds2_test": rep2, "ds2_test_svc_predict": rep2_ovo, "abnormal_flag_ds1_out_of_fold": flag_oof, "abnormal_flag_ds2_test": flag2,
         "final_fit_seconds": fit_s, "ds2_predict_seconds_total": ds2_s, "ds2_predict_us_per_beat_batch": 1e6 * ds2_s / len(y2),
         "pipeline_file": f"models/ecg_pipeline{args.tag}.joblib", "quality_gate_included": gate is not None,
-        "per_record_tables": [f"results/tables/per_record_ds1_oof{args.tag}.csv", f"results/tables/per_record_ds2{args.tag}.csv"]})
+        "per_record_tables": [f"results/tables/per_record_{n}{args.tag}.csv" for n in
+                              ("ds1_oof", "ds2", "ds1_oof_svc_predict", "ds2_svc_predict")]})
     return 0
 
 
