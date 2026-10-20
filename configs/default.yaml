@@ -105,3 +105,10 @@ final_model:          # M4: frozen after the DS1-only re-tune; change only after
   record_normalisation: median_beat   # subtract each recording's median beat; "none" disables it
   train_n_per_record: 250
   source: results/tune_ds1_edge.json
+
+noise_robustness:      # M5: gate re-tune against distortion labels (scripts/tune_gate_distortion.py)
+  distortion_taus: [0.2, 0.35, 0.5]   # relative L2 distance, processed noisy beat vs the same beat processed clean
+  tune_tau: 0.35                      # the tau the gate is tuned at; the others are reported
+  k_grid: [10, 15, 20, 30, 40, 60, 80]
+  gate_cv_folds: 4                    # record-grouped folds for out-of-fold gate scores
+  template_cap: 30000                 # at most this many template beats per fit

@@ -57,3 +57,8 @@ quality:
 .PHONY: tune
 tune:
 > $(PY) scripts/tune_ds1.py
+
+# --- M5a (gate re-tune against distortion labels) ---
+.PHONY: quality5
+quality5:
+> $(PY) scripts/tune_gate_distortion.py
