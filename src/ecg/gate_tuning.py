@@ -207,3 +207,81 @@ def tune_arm(d: GateData, arm: str, template_classes: tuple, ks: list, taus: lis
     gate = fit_final_gate(d, template_classes, int(best.k), str(best.score), float(best.threshold), rng, template_cap)
     reject = reject_by_condition(oof, d, arm, int(best.k), str(best.score), float(best.threshold), tune_tau)
     return oof, search, best, gate, reject
+
+
+def edge_values(beats: np.ndarray, edge: int = 15) -> np.ndarray:
+    """Window-edge offset: larger of |median of the first `edge`| and |median of the last `edge`| samples of each beat."""
+    return scalar_features(beats, edge)["edge_offset"]
+
+
+def _rule_reject(s, e, thr_s, thr_e):
+    return (s > thr_s) | (e > thr_e)
+
+
+def search_edge_rule(oof: OOFScores, d: GateData, k: int, st: str, budgets: list, tau: float, edge: int = 15) -> pd.DataFrame:
+    """Combine the SVD score (fixed k and score type) with an edge-offset rule: reject when EITHER exceeds its threshold.
+
+    `budgets` are (svd, edge) shares of the clean-normal false-reject budget, e.g. (0.01, 0.01); each threshold is the
+    matching quantile of the clean normal beats, so the union rejects at most their sum. A zero share switches that rule off.
+    """
+    j = oof.ks.index(int(k))
+    abn_idx = np.flatnonzero(np.isin(d.classes, ("S", "V")))
+    s_eval, s_abn = oof.eval[st][:, j], oof.abn[st][:, j]
+    e_eval, e_abn = edge_values(d.eval_clean, edge), edge_values(d.clean[abn_idx], edge)
+    noisy_s = {key: oof.noisy[key][st][:, j] for key in d.noisy}
+    noisy_e = {key: edge_values(v, edge) for key, v in d.noisy.items()}
+    dist = {key: rel_distortion(v, d.eval_clean) for key, v in d.noisy.items()}
+    types = sorted({t for t, _ in d.noisy})
+    rows = []
+    for b_svd, b_edge in budgets:
+        ts = float(np.quantile(s_eval, 1.0 - b_svd)) if b_svd > 0 else float("inf")
+        te = float(np.quantile(e_eval, 1.0 - b_edge)) if b_edge > 0 else float("inf")
+        row = {"k": int(k), "score": st, "tau": tau, "budget_svd": b_svd, "budget_edge": b_edge, "svd_threshold": ts, "edge_threshold": te,
+               "clean_false_reject": float(np.mean(_rule_reject(s_eval, e_eval, ts, te))),
+               "sv_false_reject": float(np.mean(_rule_reject(s_abn, e_abn, ts, te))) if len(s_abn) else 0.0}
+        pooled = []
+        for t in types:
+            flags = np.concatenate([_rule_reject(noisy_s[key], noisy_e[key], ts, te)[dist[key] > tau] for key in d.noisy if key[0] == t])
+            row[f"n_pos_{t}"] = len(flags)
+            row[f"det_{t}"] = float(np.mean(flags)) if len(flags) else float("nan")
+            pooled.append(flags)
+        allf = np.concatenate(pooled)
+        row["det_pooled"] = float(np.mean(allf)) if len(allf) else float("nan")
+        row["J"] = row["det_pooled"] - row["sv_false_reject"]
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def edge_rule_reject_by_condition(oof: OOFScores, d: GateData, k: int, st: str, ts: float, te: float, tau: float, edge: int = 15) -> pd.DataFrame:
+    j = oof.ks.index(int(k))
+    rows = []
+    for key, v in sorted(d.noisy.items()):
+        rej = _rule_reject(oof.noisy[key][st][:, j], edge_values(v, edge), ts, te)
+        dis = rel_distortion(v, d.eval_clean) > tau
+        rows.append({"noise": key[0], "snr_db": key[1], "n": len(rej), "reject_rate": float(np.mean(rej)), "frac_distorted": float(np.mean(dis)),
+                     "detect_among_distorted": float(np.mean(rej[dis])) if dis.any() else float("nan"),
+                     "reject_among_undistorted": float(np.mean(rej[~dis])) if (~dis).any() else float("nan")})
+    return pd.DataFrame(rows)
+
+
+class CombinedGate:
+    """SVD gate (its own threshold) plus an edge-offset rule. A beat is an artifact if either fires."""
+
+    def __init__(self, gate: QualityGate, edge_threshold: float = float("inf"), edge_samples: int = 15) -> None:
+        self.gate, self.edge_threshold, self.edge_samples = gate, float(edge_threshold), int(edge_samples)
+
+    def reasons(self, beats: np.ndarray) -> dict[str, np.ndarray]:
+        b = np.asarray(beats, dtype=np.float64)
+        return {"svd": self.gate.score(b) > self.gate.threshold, "edge": edge_values(b, self.edge_samples) > self.edge_threshold}
+
+    def is_artifact(self, beats: np.ndarray) -> np.ndarray:
+        r = self.reasons(beats)
+        return r["svd"] | r["edge"]
+
+    def save(self, path) -> None:
+        self.gate.save(path, edge_threshold=self.edge_threshold, edge_samples=self.edge_samples)
+
+    @classmethod
+    def load(cls, path) -> "CombinedGate":
+        z = np.load(path, allow_pickle=False)
+        return cls(QualityGate.load(path), float(z["edge_threshold"]), int(z["edge_samples"]))

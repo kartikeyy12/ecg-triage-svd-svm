@@ -62,3 +62,8 @@ tune:
 .PHONY: quality5
 quality5:
 > $(PY) scripts/tune_gate_distortion.py
+
+# --- M5a-2 (edge-offset rule on top of the SVD gate) ---
+.PHONY: edge5
+edge5:
+> $(PY) scripts/tune_edge_rule.py

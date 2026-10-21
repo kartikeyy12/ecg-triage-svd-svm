@@ -9025,6 +9025,172 @@
       "use_rr": true
     }
   },
+  "m5a_edge_rule": {
+    "arm": "N",
+    "budget_splits": [
+      [
+        0.02,
+        0.0
+      ],
+      [
+        0.015,
+        0.005
+      ],
+      [
+        0.01,
+        0.01
+      ],
+      [
+        0.005,
+        0.015
+      ],
+      [
+        0.0,
+        0.02
+      ]
+    ],
+    "edge_samples": 15,
+    "k": 30,
+    "model": "models/quality_gate_m5_N_edge.npz",
+    "note": "DS1 only; DS2 not loaded. Reject when SVD score OR window-edge offset exceeds its threshold; false-reject budget split chosen by J.",
+    "score": "abs",
+    "search": [
+      {
+        "J": 0.3080551279,
+        "budget_edge": 0.0,
+        "budget_svd": 0.02,
+        "clean_false_reject": 0.02,
+        "det_bw": 0.0783410138,
+        "det_em": 0.1870030162,
+        "det_ma": 0.7209711471,
+        "det_pooled": 0.3621548743,
+        "edge_threshold": null,
+        "k": 30,
+        "n_pos_bw": 434,
+        "n_pos_em": 10941,
+        "n_pos_ma": 5684,
+        "score": "abs",
+        "sv_false_reject": 0.0540997464,
+        "svd_threshold": 0.6329545353,
+        "tau": 0.35
+      },
+      {
+        "J": 0.3091660478,
+        "budget_edge": 0.005,
+        "budget_svd": 0.015,
+        "clean_false_reject": 0.0190909091,
+        "det_bw": 0.1082949309,
+        "det_em": 0.2400146239,
+        "det_ma": 0.7017945109,
+        "det_pooled": 0.3905269945,
+        "edge_threshold": 0.4961048198,
+        "k": 30,
+        "n_pos_bw": 434,
+        "n_pos_em": 10941,
+        "n_pos_ma": 5684,
+        "score": "abs",
+        "sv_false_reject": 0.0813609467,
+        "svd_threshold": 0.6739776093,
+        "tau": 0.35
+      },
+      {
+        "J": 0.2897323629,
+        "budget_edge": 0.01,
+        "budget_svd": 0.01,
+        "clean_false_reject": 0.0175,
+        "det_bw": 0.1198156682,
+        "det_em": 0.2734667763,
+        "det_ma": 0.6688951443,
+        "det_pooled": 0.4013130899,
+        "edge_threshold": 0.3855354998,
+        "k": 30,
+        "n_pos_bw": 434,
+        "n_pos_em": 10941,
+        "n_pos_ma": 5684,
+        "score": "abs",
+        "sv_false_reject": 0.111580727,
+        "svd_threshold": 0.7413254521,
+        "tau": 0.35
+      },
+      {
+        "J": 0.2609036823,
+        "budget_edge": 0.015,
+        "budget_svd": 0.005,
+        "clean_false_reject": 0.0184090909,
+        "det_bw": 0.133640553,
+        "det_em": 0.2932090303,
+        "det_ma": 0.6175228712,
+        "det_pooled": 0.397209684,
+        "edge_threshold": 0.3405388038,
+        "k": 30,
+        "n_pos_bw": 434,
+        "n_pos_em": 10941,
+        "n_pos_ma": 5684,
+        "score": "abs",
+        "sv_false_reject": 0.1363060017,
+        "svd_threshold": 0.8431862285,
+        "tau": 0.35
+      },
+      {
+        "J": 0.0974142647,
+        "budget_edge": 0.02,
+        "budget_svd": 0.0,
+        "clean_false_reject": 0.02,
+        "det_bw": 0.1359447005,
+        "det_em": 0.2940316242,
+        "det_ma": 0.1460239268,
+        "det_pooled": 0.2406940618,
+        "edge_threshold": 0.3161946672,
+        "k": 30,
+        "n_pos_bw": 434,
+        "n_pos_em": 10941,
+        "n_pos_ma": 5684,
+        "score": "abs",
+        "sv_false_reject": 0.1432797971,
+        "svd_threshold": null,
+        "tau": 0.35
+      }
+    ],
+    "svd_only": {
+      "J": 0.30805512785248274,
+      "budget_edge": 0.0,
+      "budget_svd": 0.02,
+      "clean_false_reject": 0.02,
+      "det_bw": 0.07834101382488479,
+      "det_em": 0.18700301617768028,
+      "det_ma": 0.7209711470795215,
+      "det_pooled": 0.36215487425992143,
+      "edge_threshold": null,
+      "k": 30,
+      "n_pos_bw": 434,
+      "n_pos_em": 10941,
+      "n_pos_ma": 5684,
+      "score": "abs",
+      "sv_false_reject": 0.05409974640743871,
+      "svd_threshold": 0.6329545352926712,
+      "tau": 0.35
+    },
+    "tau": 0.35,
+    "winner": {
+      "J": 0.3091660478027701,
+      "budget_edge": 0.005,
+      "budget_svd": 0.015,
+      "clean_false_reject": 0.019090909090909092,
+      "det_bw": 0.10829493087557604,
+      "det_em": 0.2400146238917832,
+      "det_ma": 0.7017945109078114,
+      "det_pooled": 0.3905269945483323,
+      "edge_threshold": 0.4961048197746365,
+      "k": 30,
+      "n_pos_bw": 434,
+      "n_pos_em": 10941,
+      "n_pos_ma": 5684,
+      "score": "abs",
+      "sv_false_reject": 0.08136094674556213,
+      "svd_threshold": 0.6739776093230889,
+      "tau": 0.35
+    }
+  },
   "m5a_gate_distortion": {
     "arms": {
       "N": {
