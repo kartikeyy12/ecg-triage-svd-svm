@@ -56,11 +56,19 @@ classifier:            # M4
   grid_linear_C: [0.01, 0.1, 1, 10]
   t_svm: null                  # chosen on DS1 out-of-fold probabilities, stored in the pipeline file
 
-baseline:              # M6
+baseline:   # personal baseline (M6); k..scale_floor_frac are PROVISIONAL until tuned on DS1-based simulated data
   calibration_seconds: 60
   fit_seconds: 40
   holdout_seconds: 20
   t_base: null
+  k: 3
+  n_mahal: 3
+  n_folds: 4
+  percentile: 99.0
+  margin: 1.5
+  t_floor: 3.0
+  min_beats: 30
+  scale_floor_frac: 0.25
 
 noise:                 # M5
   snr_db: [24, 18, 12, 6, 0, -6]
