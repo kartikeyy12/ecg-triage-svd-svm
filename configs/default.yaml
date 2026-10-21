@@ -112,5 +112,6 @@ noise_robustness:      # M5: gate re-tune against distortion labels (scripts/tun
   k_grid: [10, 15, 20, 30, 40, 60, 80]
   gate_cv_folds: 4                    # record-grouped folds for out-of-fold gate scores
   template_cap: 30000                 # at most this many template beats per fit
+  gate_model: models/quality_gate_m5_N.npz   # gate used by scripts/noise_robustness.py (N-only template, SVD score)
   edge_samples: 15                    # window-edge offset rule: median of the first/last this-many samples of a beat
   edge_budget_splits: [[0.02, 0.0], [0.015, 0.005], [0.01, 0.01], [0.005, 0.015], [0.0, 0.02]]   # (svd, edge) shares of max_false_reject

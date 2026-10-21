@@ -25,7 +25,7 @@ train:
 ablation:
 > $(PY) scripts/ablation.py
 noise:
-> @echo "target 'noise' is not implemented yet (milestone M5)"; exit 1
+> $(PY) scripts/noise_robustness.py
 own:
 > @echo "target 'own' is not implemented yet (milestone M6)"; exit 1
 report:
