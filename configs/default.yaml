@@ -77,7 +77,7 @@ noise:                 # M5
 triage:                # M7
   top_k: 5
   strip_seconds: 10
-  rr_irregularity_weight: null
+  rr_irregularity_weight: 5.0   # rule, not tuned: RR CV 0.2 counts like one flagged beat (1/0.2); never tuned on DS2
 
 pan_tompkins:          # M2 (Pan and Tompkins 1985 defaults; see src/ecg/qrs.py)
   bp_low_hz: 5.0
