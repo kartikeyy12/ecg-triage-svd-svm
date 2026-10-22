@@ -28,8 +28,10 @@ noise:
 > $(PY) scripts/noise_robustness.py
 own:
 > @echo "target 'own' is not implemented yet (milestone M6)"; exit 1
-report:
-> @echo "target 'report' is not implemented yet (milestone M7)"; exit 1
+SESSION ?= data/sim/mitdb100_sim
+REPORT_ARGS ?=
+report:   # screening report: make report SESSION=data/sim/mitdb100_sim [REPORT_ARGS=--sample]
+> PYTHONPATH=src python3 scripts/make_report.py $(SESSION) $(REPORT_ARGS)
 
 test:
 > $(PY) -m pytest -q
