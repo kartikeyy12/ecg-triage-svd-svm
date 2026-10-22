@@ -124,7 +124,7 @@ def window_mask(t_s: np.ndarray, good: np.ndarray, start_s: float, seconds: floa
 
 def self_validation(beats: np.ndarray, t_s: np.ndarray, good: np.ndarray, params: BaselineParams | None = None,
                     fit_s: float = 40.0, holdout_s: float = 20.0, start_s: float = 0.0,
-                    t_base: float | None = None) -> dict[str, Any]:
+                    t_base: float | None = None, holdout_good: np.ndarray | None = None) -> dict[str, Any]:
     """Fit on the good beats of [start, start+fit_s), count flags among good beats of the next holdout_s seconds.
 
     Flags here are false alarms only if every holdout beat is normal for this person; the caller decides which
@@ -132,7 +132,8 @@ def self_validation(beats: np.ndarray, t_s: np.ndarray, good: np.ndarray, params
     """
     beats = np.asarray(beats, dtype=np.float64)
     fit_m = window_mask(t_s, good, start_s, fit_s)
-    hold_m = window_mask(t_s, good, start_s + fit_s, holdout_s)
+    hold_ok = np.asarray(good, dtype=bool) if holdout_good is None else (np.asarray(good, dtype=bool) & np.asarray(holdout_good, dtype=bool))
+    hold_m = window_mask(t_s, hold_ok, start_s + fit_s, holdout_s)
     out: dict[str, Any] = {"ok": False, "n_fit": int(fit_m.sum()), "n_holdout": int(hold_m.sum()),
                            "fit_s": fit_s, "holdout_s": holdout_s}
     if fit_m.sum() < (params or BaselineParams()).min_beats or hold_m.sum() == 0:

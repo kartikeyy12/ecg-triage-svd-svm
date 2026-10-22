@@ -10496,5 +10496,242 @@
       -6
     ],
     "t_svm": 0.43
+  },
+  "m6_baseline_tune": {
+    "calibration_seconds": 60.0,
+    "chosen": {
+      "k": 5,
+      "margin": 3.0,
+      "n_mahal": 5,
+      "percentile": 99.0,
+      "t_floor": 3.0
+    },
+    "chosen_metrics": {
+      "false_flags_per_hour": 30.000347226241047,
+      "fp_rate": 0.006791171477079796,
+      "n_false_flags": 8,
+      "n_gate_rejected": 9,
+      "n_injected": 290,
+      "n_normal_beats": 1178,
+      "per_record": {
+        "101": {
+          "baseline_available": true,
+          "n_false_flag": 2,
+          "n_normal": 263
+        },
+        "112": {
+          "baseline_available": true,
+          "n_false_flag": 1,
+          "n_normal": 336
+        },
+        "115": {
+          "baseline_available": true,
+          "n_false_flag": 0,
+          "n_normal": 249
+        },
+        "122": {
+          "baseline_available": true,
+          "n_false_flag": 5,
+          "n_normal": 330
+        }
+      },
+      "sens_overall": 0.9689655172413794,
+      "sens_remaining": 1.0
+    },
+    "data": "SIMULATED recordings from DS1 records 101, 112, 115, 122 (not own hardware)",
+    "fp_budget": 0.01,
+    "grid": [
+      {
+        "false_flags_per_hour": 300.0034722624,
+        "fp_rate": 0.0679117148,
+        "k": 2,
+        "margin": 1.0,
+        "n_false_flags": 80,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 2,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 101.2511718886,
+        "fp_rate": 0.0229202037,
+        "k": 2,
+        "margin": 1.5,
+        "n_false_flags": 27,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 2,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 52.5006076459,
+        "fp_rate": 0.0118845501,
+        "k": 2,
+        "margin": 2.0,
+        "n_false_flags": 14,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 2,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 33.7503906295,
+        "fp_rate": 0.0076400679,
+        "k": 2,
+        "margin": 3.0,
+        "n_false_flags": 9,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 2,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9482758621,
+        "sens_remaining": 0.9786476868,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 240.0027778099,
+        "fp_rate": 0.0543293718,
+        "k": 3,
+        "margin": 1.0,
+        "n_false_flags": 64,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 3,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 93.751085082,
+        "fp_rate": 0.0212224109,
+        "k": 3,
+        "margin": 1.5,
+        "n_false_flags": 25,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 3,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 52.5006076459,
+        "fp_rate": 0.0118845501,
+        "k": 3,
+        "margin": 2.0,
+        "n_false_flags": 14,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 3,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 30.0003472262,
+        "fp_rate": 0.0067911715,
+        "k": 3,
+        "margin": 3.0,
+        "n_false_flags": 8,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 3,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9517241379,
+        "sens_remaining": 0.9822064057,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 303.7535156657,
+        "fp_rate": 0.0687606112,
+        "k": 5,
+        "margin": 1.0,
+        "n_false_flags": 81,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 5,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 146.2516927279,
+        "fp_rate": 0.033106961,
+        "k": 5,
+        "margin": 1.5,
+        "n_false_flags": 39,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 5,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 82.5009548722,
+        "fp_rate": 0.0186757216,
+        "k": 5,
+        "margin": 2.0,
+        "n_false_flags": 22,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 5,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      },
+      {
+        "false_flags_per_hour": 30.0003472262,
+        "fp_rate": 0.0067911715,
+        "k": 5,
+        "margin": 3.0,
+        "n_false_flags": 8,
+        "n_gate_rejected": 9,
+        "n_injected": 290,
+        "n_mahal": 5,
+        "n_normal_beats": 1178,
+        "percentile": 99.0,
+        "sens_overall": 0.9689655172,
+        "sens_remaining": 1.0,
+        "t_floor": 3.0
+      }
+    ],
+    "inject_fraction": 0.05,
+    "note": "tuned on 4 short simulated recordings; small sample, treat as a coarse choice",
+    "pool_beats": 3788,
+    "records": [
+      "101",
+      "112",
+      "115",
+      "122"
+    ],
+    "reps": 5,
+    "rule": "highest overall sensitivity among 3 of 12 parameter sets with self false-flag rate <= 0.01"
   }
 }

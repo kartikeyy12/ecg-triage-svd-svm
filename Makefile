@@ -67,3 +67,8 @@ quality5:
 .PHONY: edge5
 edge5:
 > $(PY) scripts/tune_edge_rule.py
+
+# --- M6 extras ---
+.PHONY: tunebase
+tunebase:
+> $(PY) scripts/tune_baseline.py
