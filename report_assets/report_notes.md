@@ -98,7 +98,7 @@ beats (baseline wander 7.8 %, electrode motion 18.7 %, muscle 72.1 %) and false-
 an extra window-edge rule raised the objective only from 0.3081 to 0.3092 while raising S/V false rejection to 8.1 %, so it was not
 adopted (`m5_edge_rule_search.csv`). The gate was swapped into the bundle without retraining the SVM.
 
-**5.6 Noise robustness** (DS2, 11.033950617283947 h, SNR 24 to -6 dB, noise types bw / em / ma, each with the quality gate off and on;
+**5.6 Noise robustness** (DS2, 11.03 h, SNR 24 to -6 dB, noise types bw / em / ma, each with the quality gate off and on;
 `results/tables/m5b_noise_robustness.csv`, `results/figures/m5b_noise_robustness.png`). All numbers below are read from that table.
 Overall sensitivity counts abnormal beats rejected by the gate as missed.
 - Clean data: the gate rejects 1.1 % of beats (N 0.8 %, S 2.2 %, V 4.6 %);
