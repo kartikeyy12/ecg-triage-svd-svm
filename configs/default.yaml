@@ -67,6 +67,7 @@ baseline:   # personal baseline (M6); k, n_mahal, percentile, margin, t_floor ch
   percentile: 99.0
   margin: 3.0
   t_floor: 3.0
+  edge_guard_s: 2.0   # s; ignore baseline flags within this distance of unusable samples (about 6 time constants of the 0.5 Hz high-pass); not tuned on DS2
   min_beats: 30
   scale_floor_frac: 0.25
 

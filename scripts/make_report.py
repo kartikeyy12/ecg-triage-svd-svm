@@ -13,6 +13,7 @@ import joblib
 from ecg import DISCLAIMER
 from ecg.analysis import NoUsableSignal, analyse_recording
 from ecg.config import ROOT, load_config
+from ecg.edge import apply_edge_guard
 from ecg.hrv import hrv_from_beats
 from ecg.modelcard import build_model_card, load_results
 from ecg.recording import load_session
@@ -53,6 +54,7 @@ def main(argv=None) -> int:
         paths = write_unreadable_report(out, rec, name, str(e) or "no R peak found", card)
         print(f"UNREADABLE recording ({e}): wrote an 'unreadable' report, no HR/HRV/flags.")
     else:
+        apply_edge_guard(a, rec.fs, cfg["baseline"]["edge_guard_s"])
         hrv = hrv_from_beats(a["beats"], rec.fs, cfg)
         top = top_segments(a, rec.fs, cfg)
         paths = write_report(out, rec, a, hrv, top, cfg, name, card)
