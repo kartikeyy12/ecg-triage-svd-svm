@@ -98,12 +98,20 @@ beats (baseline wander 7.8 %, electrode motion 18.7 %, muscle 72.1 %) and false-
 an extra window-edge rule raised the objective only from 0.3081 to 0.3092 while raising S/V false rejection to 8.1 %, so it was not
 adopted (`m5_edge_rule_search.csv`). The gate was swapped into the bundle without retraining the SVM.
 
-**5.6 Noise robustness** (DS2, 11.03 h, six SNRs, `results/tables/m5b_noise_robustness.csv`, `results/figures/m5b_noise_robustness.png`):
-**[confirm all]** gate cost on clean data: 1.1 % beats rejected, flag sensitivity 0.705 to 0.674, 0.9 % segments unreadable;
-baseline wander harmless; electrode motion: no effect at 12 dB or better, at 0 dB false flags 494 per hour (3.8x) with 8.7 % of beats
-rejected, at -6 dB 1,074 per hour (8.4x) with 35.5 % rejected; muscle noise: at 0 dB overall sensitivity 0.380 with 61 % of
-segments unreadable, at -6 dB 0.248 and 83 %. Weakness: moderate electrode motion is not caught per beat. Beats were cut at annotated R
-positions, so R-peak detection under noise was not tested.
+**5.6 Noise robustness** (DS2, 11.03 h, SNR 24 to -6 dB, noise types bw / em / ma, each with the quality gate off and on;
+`results/tables/m5b_noise_robustness.csv`, `results/figures/m5b_noise_robustness.png`). Numbers below were computed from that table:
+false flags per hour = false flags / 11.03 h; overall sensitivity counts abnormal beats rejected by the gate as missed (5,055 abnormal beats).
+- Clean data: the gate rejects 1.1 % of beats (N 0.8 %, S 2.2 %, V 4.6 %); overall flag sensitivity 0.705 to 0.674 (3,407 of 5,055);
+  false flags 1,418 to 1,393.
+- Baseline wander: harmless; gate rejection 1.1 % to 1.9 % (at -6 dB), flag counts barely change.
+- Electrode motion: no change in false flags at 12 dB or better; at 6 dB 2,101 false flags (1.5x clean); at 0 dB 5,455 without the gate
+  (494 per hour, 3.8x clean) and 4,461 with it (404 per hour), the gate rejecting 8.7 % of beats; at -6 dB 11,847 without (1,074 per hour,
+  8.4x) and 6,325 with (573 per hour), the gate rejecting 35.5 %. Without the gate, positive predictivity falls from 0.715 to 0.409 (0 dB)
+  and 0.253 (-6 dB).
+- Muscle noise: the gate rejects 14.1 % of beats at 6 dB, 38.4 % at 0 dB, 58.4 % at -6 dB; overall sensitivity with the gate 0.380 at
+  0 dB (1,919 of 5,055) and 0.248 at -6 dB (1,252).
+Weakness: moderate electrode motion is only partly caught per beat (the gate roughly halves the false flags at -6 dB but they stay at
+4.5x clean). Beats were cut at annotated R positions, so R-peak detection under noise was not tested.
 
 **5.7 Personal baseline** (`results/tune_baseline.json`, `results/tables/m6_baseline_tune_grid.csv`): tuned on SIMULATED DS1 records
 101, 112, 115, 122 (300 s each), injecting 5 % V beats from other DS1 records, 5 repetitions, 12 parameter sets; rule: highest
@@ -149,4 +157,6 @@ Not verified and therefore not cited: the claim that scikit-learn's `SVC(probabi
 - 5.3: record 232 S recall 72 vs 772 of 1,381 (`per_record_ds2.csv`, `per_record_ds2_svc_predict.csv`).
 - 5.4: records with most false alarms (`per_record_ds2.csv`).
 - 5.5: "false-rejects S/V about 2.5 times as often as clean normal beats" (5.4 % vs 2 %) is arithmetic on printed values.
-- 5.6: all numbers (`m5b_noise_robustness.csv`).
+- 5.6: the percentages of unreadable segments (0.9 % on clean data, 61 % and 83 % for muscle noise at 0 and -6 dB) are not in
+  `m5b_noise_robustness.csv`; find their source or drop them. Every other 5.6 number was computed from that table.
+- 5.4: that the threshold 0.43 was chosen on DS1 out-of-fold only (`flag_threshold_sweep_ds1_oof.csv`, `tune_ds1_edge.json`).
